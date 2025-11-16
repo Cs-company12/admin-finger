@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ADMIN PANEL</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;padding:20px;}
+.box{background:white;padding:20px;border-radius:10px;max-width:400px;margin:auto;}
+input,button{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:5px;}
+h2{text-align:center;}
+#panel{display:none;}
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Admin Login</h2>
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<div id="panel" class="box">
+    <h2>ADMIN PANEL</h2>
+
+    <h3>Add New User</h3>
+    <input id="username" placeholder="Username">
+    <input id="display" placeholder="Full Name">
+    <button onclick="registerUser()">Register Finger</button>
+
+    <h3>Saved Users</h3>
+    <pre id="list"></pre>
+
+    <button style="background:#d00;color:white" onclick="logout()">Logout</button>
+</div>
+
+<script>
+// local DB
+let DB = JSON.parse(localStorage.getItem("fingerDB") || "{}");
+
+// login
+function login(){
+    const p = document.getElementById("pass").value;
+    if(p === "Ciise@"){
+        document.getElementById("panel").style.display = "block";
+        loadList();
+    } else alert("Wrong Password!");
+}
+
+function logout(){
+    location.reload();
+}
+
+// register user
+async function registerUser(){
+    const user = document.getElementById("username").value;
+    const name = document.getElementById("display").value;
+
+    if(!user || !name) return alert("Enter all fields");
+
+    const publicKey = {
+        challenge: new Uint8Array(32),
+        rp: { name: "Ciise System" },
+        user: {
+            id: new TextEncoder().encode(user),
+            name: user,
+            displayName: name
+        },
+        pubKeyCredParams: [{alg:-7,type:"public-key"}]
+    };
+
+    const cred = await navigator.credentials.create({publicKey});
+
+    DB[user] = {
+        name:name,
+        id:btoa(String.fromCharCode(...new Uint8Array(cred.rawId)))
+    };
+
+    localStorage.setItem("fingerDB", JSON.stringify(DB));
+    alert("User Saved!");
+    loadList();
+}
+
+// show users
+function loadList(){
+    document.getElementById("list").innerText = JSON.stringify(DB,null,2);
+}
+</script>
+
+</body>
+</html>
